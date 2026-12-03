@@ -1,10 +1,11 @@
+from app.api.auth import router as auth_router
 from fastapi import FastAPI
-
 app = FastAPI(
     title="DataPilot AI API",
     version="0.1.0",
     description="Backend for DataPilot AI: upload datasets, profile them, and ask verified analytical questions.",
 )
+app.include_router(auth_router)
 from fastapi.middleware.cors import CORSMiddleware
 app.add_middleware(
     CORSMiddleware,
