@@ -3,7 +3,9 @@ import io
 import uuid
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
+import pandas as pd
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -12,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.db import get_db
 from app.models import Dataset, User
+from app.profiling.profile import profile_dataframe
 
 router = APIRouter(prefix="/api/v1/datasets", tags=["datasets"])
 
@@ -46,6 +49,15 @@ def _validate_csv(content: bytes) -> None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "CSV has no header row")
     if first_row is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "CSV has no data rows")
+
+
+def _get_owned_dataset(db: Session, dataset_id: uuid.UUID, user: User) -> Dataset:
+    """Return the dataset only if it belongs to the user; otherwise 404 (never reveal existence)."""
+    query = select(Dataset).where(Dataset.id == dataset_id, Dataset.owner_id == user.id)
+    dataset = db.scalar(query)
+    if dataset is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset not found")
+    return dataset
 
 
 @router.post("", response_model=DatasetResponse, status_code=status.HTTP_201_CREATED)
@@ -90,45 +102,32 @@ def list_datasets(
     # The owner filter is what isolates one user's data from another's.
     query = select(Dataset).where(Dataset.owner_id == current_user.id).order_by(Dataset.created_at.desc())
     return list(db.scalars(query))
+
+
 @router.get("/{dataset_id}", response_model=DatasetResponse)
 def get_dataset(
     dataset_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Dataset:
-    query = select(Dataset).where(Dataset.id == dataset_id, Dataset.owner_id == current_user.id)
-    dataset = db.scalar(query)
-    if dataset is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset not found")
-    return dataset
-def test_user_cannot_read_another_users_dataset() -> None:
-    owner = auth_headers()
-    intruder = auth_headers()
-
-    upload = client.post(
-        "/api/v1/datasets",
-        files={"file": ("private.csv", VALID_CSV, "text/csv")},
-        headers=owner,
-    )
-    dataset_id = upload.json()["id"]
-
-    assert client.get(f"/api/v1/datasets/{dataset_id}", headers=owner).status_code == 200
-    assert client.get(f"/api/v1/datasets/{dataset_id}", headers=intruder).status_code == 404
+    return _get_owned_dataset(db, dataset_id, current_user)
 
 
-def test_dataset_list_only_shows_own_datasets() -> None:
-    owner = auth_headers()
-    other = auth_headers()
+@router.get("/{dataset_id}/profile")
+def get_dataset_profile(
+    dataset_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    dataset = _get_owned_dataset(db, dataset_id, current_user)
 
-    upload = client.post(
-        "/api/v1/datasets",
-        files={"file": ("mine.csv", VALID_CSV, "text/csv")},
-        headers=owner,
-    )
-    dataset_id = upload.json()["id"]
+    path = Path(dataset.storage_path)
+    if not path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset file is missing")
 
-    owner_ids = [d["id"] for d in client.get("/api/v1/datasets", headers=owner).json()]
-    other_ids = [d["id"] for d in client.get("/api/v1/datasets", headers=other).json()]
+    try:
+        df = pd.read_csv(path, encoding="utf-8-sig")
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "File could not be parsed as CSV") from None
 
-    assert dataset_id in owner_ids
-    assert dataset_id not in other_ids
+    return profile_dataframe(df)

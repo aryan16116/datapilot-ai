@@ -86,3 +86,36 @@ def test_dataset_list_only_shows_own_datasets() -> None:
 
     assert dataset_id in owner_ids
     assert dataset_id not in other_ids
+
+
+def test_profile_returns_summary_for_own_dataset() -> None:
+    headers = auth_headers()
+    upload = client.post(
+        "/api/v1/datasets",
+        files={"file": ("sales.csv", VALID_CSV, "text/csv")},
+        headers=headers,
+    )
+    dataset_id = upload.json()["id"]
+
+    response = client.get(f"/api/v1/datasets/{dataset_id}/profile", headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["row_count"] == 2
+    assert body["column_count"] == 3
+    assert {c["name"] for c in body["columns"]} == {"product", "price", "quantity"}
+
+
+def test_profile_of_another_users_dataset_is_not_found() -> None:
+    owner = auth_headers()
+    intruder = auth_headers()
+    upload = client.post(
+        "/api/v1/datasets",
+        files={"file": ("private.csv", VALID_CSV, "text/csv")},
+        headers=owner,
+    )
+    dataset_id = upload.json()["id"]
+
+    response = client.get(f"/api/v1/datasets/{dataset_id}/profile", headers=intruder)
+
+    assert response.status_code == 404
