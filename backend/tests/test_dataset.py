@@ -1,0 +1,57 @@
+import uuid
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+VALID_CSV = b"product,price,quantity\nPen,10,5\nBook,50,2\n"
+
+
+def auth_headers() -> dict[str, str]:
+    email = f"{uuid.uuid4().hex}@example.com"
+    password = "a-strong-password-123"
+    client.post("/api/v1/auth/register", json={"email": email, "password": password})
+    login = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+def test_upload_requires_authentication() -> None:
+    response = client.post("/api/v1/datasets", files={"file": ("sales.csv", VALID_CSV, "text/csv")})
+
+    assert response.status_code in (401, 403)
+
+
+def test_upload_valid_csv_succeeds() -> None:
+    response = client.post(
+        "/api/v1/datasets",
+        files={"file": ("sales.csv", VALID_CSV, "text/csv")},
+        headers=auth_headers(),
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["original_filename"] == "sales.csv"
+    assert body["size_bytes"] == len(VALID_CSV)
+    assert "storage_path" not in body
+
+
+def test_upload_rejects_non_csv_extension() -> None:
+    response = client.post(
+        "/api/v1/datasets",
+        files={"file": ("notes.txt", b"hello", "text/plain")},
+        headers=auth_headers(),
+    )
+
+    assert response.status_code == 415
+
+
+def test_upload_rejects_header_only_csv() -> None:
+    response = client.post(
+        "/api/v1/datasets",
+        files={"file": ("empty.csv", b"a,b,c\n", "text/csv")},
+        headers=auth_headers(),
+    )
+
+    assert response.status_code == 400

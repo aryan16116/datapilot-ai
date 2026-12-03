@@ -11,6 +11,9 @@ client = TestClient(app)
 def test_register_stores_hash_not_plain_password() -> None:
     email = "hash.check@example.com"
     password = "correct-horse-battery"
+    with SessionLocal() as db:
+        db.query(User).filter(User.email == email).delete()
+        db.commit()
 
     response = client.post("/api/v1/auth/register", json={"email": email, "password": password})
     assert response.status_code == 201
