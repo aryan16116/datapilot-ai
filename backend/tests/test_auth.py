@@ -31,3 +31,24 @@ def test_duplicate_email_is_rejected() -> None:
     second = client.post("/api/v1/auth/register", json=payload)
 
     assert second.status_code == 409
+
+
+def test_login_returns_token_for_correct_password() -> None:
+    email = "login.ok@example.com"
+    password = "correct-horse-battery"
+    client.post("/api/v1/auth/register", json={"email": email, "password": password})
+
+    response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+
+    assert response.status_code == 200
+    assert response.json()["token_type"] == "bearer"
+    assert response.json()["access_token"]
+
+
+def test_login_rejects_wrong_password() -> None:
+    email = "login.bad@example.com"
+    client.post("/api/v1/auth/register", json={"email": email, "password": "right-password-123"})
+
+    response = client.post("/api/v1/auth/login", json={"email": email, "password": "wrong-password-123"})
+
+    assert response.status_code == 401
