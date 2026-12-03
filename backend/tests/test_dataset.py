@@ -55,3 +55,34 @@ def test_upload_rejects_header_only_csv() -> None:
     )
 
     assert response.status_code == 400
+def test_user_cannot_read_another_users_dataset() -> None:
+    owner = auth_headers()
+    intruder = auth_headers()
+
+    upload = client.post(
+        "/api/v1/datasets",
+        files={"file": ("private.csv", VALID_CSV, "text/csv")},
+        headers=owner,
+    )
+    dataset_id = upload.json()["id"]
+
+    assert client.get(f"/api/v1/datasets/{dataset_id}", headers=owner).status_code == 200
+    assert client.get(f"/api/v1/datasets/{dataset_id}", headers=intruder).status_code == 404
+
+
+def test_dataset_list_only_shows_own_datasets() -> None:
+    owner = auth_headers()
+    other = auth_headers()
+
+    upload = client.post(
+        "/api/v1/datasets",
+        files={"file": ("mine.csv", VALID_CSV, "text/csv")},
+        headers=owner,
+    )
+    dataset_id = upload.json()["id"]
+
+    owner_ids = [d["id"] for d in client.get("/api/v1/datasets", headers=owner).json()]
+    other_ids = [d["id"] for d in client.get("/api/v1/datasets", headers=other).json()]
+
+    assert dataset_id in owner_ids
+    assert dataset_id not in other_ids
