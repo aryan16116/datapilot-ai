@@ -11,6 +11,9 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.analytics.executor import execute_plan
+from app.analytics.plan import QueryPlan
+from app.analytics.validator import PlanValidationError
 from app.api.deps import get_current_user
 from app.db import get_db
 from app.models import Dataset, User
@@ -58,6 +61,16 @@ def _get_owned_dataset(db: Session, dataset_id: uuid.UUID, user: User) -> Datase
     if dataset is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset not found")
     return dataset
+
+
+def _load_dataframe(dataset: Dataset) -> pd.DataFrame:
+    path = Path(dataset.storage_path)
+    if not path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset file is missing")
+    try:
+        return pd.read_csv(path, encoding="utf-8-sig")
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "File could not be parsed as CSV") from None
 
 
 @router.post("", response_model=DatasetResponse, status_code=status.HTTP_201_CREATED)
@@ -120,14 +133,19 @@ def get_dataset_profile(
     current_user: User = Depends(get_current_user),
 ) -> dict[str, Any]:
     dataset = _get_owned_dataset(db, dataset_id, current_user)
+    return profile_dataframe(_load_dataframe(dataset))
 
-    path = Path(dataset.storage_path)
-    if not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset file is missing")
 
+@router.post("/{dataset_id}/query")
+def run_query(
+    dataset_id: uuid.UUID,
+    plan: QueryPlan,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    dataset = _get_owned_dataset(db, dataset_id, current_user)
+    df = _load_dataframe(dataset)
     try:
-        df = pd.read_csv(path, encoding="utf-8-sig")
-    except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "File could not be parsed as CSV") from None
-
-    return profile_dataframe(df)
+        return execute_plan(df, plan)
+    except PlanValidationError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=exc.errors) from None

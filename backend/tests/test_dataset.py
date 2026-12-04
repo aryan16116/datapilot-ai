@@ -119,3 +119,58 @@ def test_profile_of_another_users_dataset_is_not_found() -> None:
     response = client.get(f"/api/v1/datasets/{dataset_id}/profile", headers=intruder)
 
     assert response.status_code == 404
+
+
+def upload_sample(headers: dict[str, str]) -> str:
+    response = client.post(
+        "/api/v1/datasets",
+        files={"file": ("sales.csv", VALID_CSV, "text/csv")},
+        headers=headers,
+    )
+    return response.json()["id"]
+
+
+def test_query_returns_computed_rows() -> None:
+    headers = auth_headers()
+    dataset_id = upload_sample(headers)
+    plan = {
+        "group_by": ["product"],
+        "measures": [{"agg": "sum", "column": "price", "alias": "total"}],
+        "order_by": {"field": "total", "direction": "desc"},
+    }
+
+    response = client.post(f"/api/v1/datasets/{dataset_id}/query", json=plan, headers=headers)
+
+    assert response.status_code == 200
+    assert response.json()["rows"] == [["Book", 50], ["Pen", 10]]
+
+
+def test_query_with_unknown_column_is_rejected() -> None:
+    headers = auth_headers()
+    dataset_id = upload_sample(headers)
+    plan = {"group_by": ["profit_margin"], "measures": [{"agg": "count", "alias": "n"}]}
+
+    response = client.post(f"/api/v1/datasets/{dataset_id}/query", json=plan, headers=headers)
+
+    assert response.status_code == 422
+
+
+def test_query_with_unknown_plan_field_is_rejected() -> None:
+    headers = auth_headers()
+    dataset_id = upload_sample(headers)
+    plan = {"measures": [{"agg": "count", "alias": "n"}], "sql": "DROP TABLE users"}
+
+    response = client.post(f"/api/v1/datasets/{dataset_id}/query", json=plan, headers=headers)
+
+    assert response.status_code == 422
+
+
+def test_query_on_another_users_dataset_is_not_found() -> None:
+    owner = auth_headers()
+    intruder = auth_headers()
+    dataset_id = upload_sample(owner)
+    plan = {"measures": [{"agg": "count", "alias": "n"}]}
+
+    response = client.post(f"/api/v1/datasets/{dataset_id}/query", json=plan, headers=intruder)
+
+    assert response.status_code == 404
