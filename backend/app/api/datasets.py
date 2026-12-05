@@ -7,10 +7,13 @@ from typing import Any
 
 import pandas as pd
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.deps import get_plan_provider
+from app.ai.planner import answer_question
+from app.ai.provider import PlanProvider
 from app.analytics.executor import execute_plan
 from app.analytics.plan import QueryPlan
 from app.analytics.validator import PlanValidationError
@@ -30,6 +33,10 @@ class DatasetResponse(BaseModel):
     original_filename: str
     size_bytes: int
     created_at: datetime
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
 
 
 def _validate_csv(content: bytes) -> None:
@@ -149,3 +156,16 @@ def run_query(
         return execute_plan(df, plan)
     except PlanValidationError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=exc.errors) from None
+
+
+@router.post("/{dataset_id}/ask")
+def ask_question(
+    dataset_id: uuid.UUID,
+    payload: AskRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    provider: PlanProvider = Depends(get_plan_provider),
+) -> dict[str, Any]:
+    dataset = _get_owned_dataset(db, dataset_id, current_user)
+    df = _load_dataframe(dataset)
+    return answer_question(df, payload.question, provider)
