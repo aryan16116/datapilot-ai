@@ -8,7 +8,12 @@ from app.ai.provider import PlanProvider
 class UnavailableProvider:
     """Used when no API key is set."""
 
-    def generate_plan(self, question: str, schema: dict[str, str]) -> dict[str, Any]:
+    def generate_plan(
+        self,
+        question: str,
+        schema: dict[str, str],
+        value_hints: dict[str, list[str]] | None = None,
+    ) -> dict[str, Any]:
         return {"status": "unsupported", "message": "No AI provider is configured yet."}
 
 

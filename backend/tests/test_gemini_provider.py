@@ -69,3 +69,37 @@ def test_closing_tag_in_question_cannot_escape_the_data_block() -> None:
 
     prompt = json.loads(seen[0].content)["contents"][0]["parts"][0]["text"]
     assert prompt.count("</question>") == 1
+    
+def test_request_asks_for_json_output() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return reply(json.dumps(PLAN))
+
+    make_provider(handler).generate_plan("q", SCHEMA)
+
+    assert json.loads(seen[0].content)["generationConfig"] == {"responseMimeType": "application/json"}
+
+
+def test_thought_parts_and_code_fences_are_ignored() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        parts = [
+            {"text": "thinking about it", "thought": True},
+            {"text": "```json\n" + json.dumps(PLAN) + "\n```"},
+        ]
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": parts}}]})
+
+    assert make_provider(handler).generate_plan("q", SCHEMA) == PLAN    
+    
+def test_value_hints_are_included_in_the_prompt() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return reply(json.dumps(PLAN))
+
+    make_provider(handler).generate_plan("q", SCHEMA, {"product": ["Pen", "Book"]})
+
+    prompt = json.loads(seen[0].content)["contents"][0]["parts"][0]["text"]
+    assert '"product": ["Pen", "Book"]' in prompt

@@ -65,8 +65,24 @@ def test_unsupported_question_is_passed_through() -> None:
 def test_only_schema_is_sent_to_the_provider() -> None:
     provider = FakeProvider()
 
-    answer_question(DF, "anything", provider)
+    answer_question(DF, "anything", provider,include_value_hints=False)
 
     question, schema = provider.calls[0]
     assert schema == {"product": "categorical", "price": "numeric", "quantity": "numeric"}
     assert "Pen" not in str(provider.calls)
+    
+def test_low_cardinality_values_are_sent_as_hints() -> None:
+    provider = FakeProvider()
+
+    answer_question(DF, "anything", provider)
+
+    assert provider.hints[0] == {"product": ["Pen", "Book", "Cap"]}
+
+
+def test_high_cardinality_columns_are_not_sent_as_hints() -> None:
+    df = pd.DataFrame({"name": [f"person {i}" for i in range(50)]})
+    provider = FakeProvider()
+
+    answer_question(df, "anything", provider)
+
+    assert provider.hints[0] == {}  
