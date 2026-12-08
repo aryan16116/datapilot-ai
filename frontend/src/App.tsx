@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-
-const API_URL = "http://127.0.0.1:8000";
+import AuthForm from "./AuthForm";
+import DatasetPanel from "./DatasetPanel";
+import { getHealth } from "./api";
 
 type HealthState =
   | { kind: "loading" }
@@ -9,15 +10,10 @@ type HealthState =
 
 export default function App() {
   const [health, setHealth] = useState<HealthState>({ kind: "loading" });
+  const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`${API_URL}/health`)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        return res.json() as Promise<{ status: string }>;
-      })
+    getHealth()
       .then((data) => {
         setHealth(data.status === "ok" ? { kind: "ok" } : { kind: "error", message: data.status });
       })
@@ -27,11 +23,23 @@ export default function App() {
   }, []);
 
   return (
-    <main style={{ fontFamily: "system-ui", padding: "2rem" }}>
+    <main>
       <h1>DataPilot AI</h1>
-      {health.kind === "loading" && <p>Checking backend...</p>}
-      {health.kind === "ok" && <p>Backend status: ok</p>}
-      {health.kind === "error" && <p>Backend unreachable: {health.message}</p>}
+      <p className="muted">
+        {health.kind === "loading" && "Checking backend..."}
+        {health.kind === "ok" && "Backend status: ok"}
+        {health.kind === "error" && `Backend unreachable: ${health.message}`}
+      </p>
+      {token === null ? (
+        <AuthForm onLoggedIn={setToken} />
+      ) : (
+        <>
+          <button type="button" onClick={() => setToken(null)}>
+            Log out
+          </button>
+          <DatasetPanel token={token} />
+        </>
+      )}
     </main>
   );
 }
