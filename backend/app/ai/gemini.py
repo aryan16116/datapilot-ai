@@ -40,13 +40,18 @@ __QUESTION__
 UNAVAILABLE = {"status": "unsupported", "message": "The AI provider is unavailable or gave an unreadable reply."}
 
 
+def _clean(text: str) -> str:
+    """Remove the tags that delimit the question, so untrusted text cannot fake the block boundary."""
+    return text.replace("<question>", "").replace("</question>", "")
+
+
 def build_prompt(question: str, schema: dict[str, str], value_hints: dict[str, list[str]] | None = None) -> str:
-    # Remove the closing tag so a question cannot break out of the data block.
-    safe_question = question.replace("</question>", "")
+    clean_schema = {_clean(name): kind for name, kind in schema.items()}
+    clean_hints = {_clean(name): [_clean(value) for value in values] for name, values in (value_hints or {}).items()}
     return (
-        PROMPT.replace("__SCHEMA__", json.dumps(schema))
-        .replace("__VALUES__", json.dumps(value_hints or {}))
-        .replace("__QUESTION__", safe_question)
+        PROMPT.replace("__SCHEMA__", json.dumps(clean_schema))
+        .replace("__VALUES__", json.dumps(clean_hints))
+        .replace("__QUESTION__", _clean(question))
     )
 
 
