@@ -1,5 +1,6 @@
 import csv
 import io
+import time
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -19,19 +20,31 @@ from app.analytics.plan import QueryPlan
 from app.analytics.validator import PlanValidationError
 from app.api.deps import get_current_user
 from app.db import get_db
-from app.models import Dataset, User
+from app.models import Dataset, QueryRun, User
 from app.profiling.profile import profile_dataframe
 
 router = APIRouter(prefix="/api/v1/datasets", tags=["datasets"])
 
 STORAGE_DIR = Path(__file__).resolve().parents[2] / "storage" / "datasets"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+HISTORY_LIMIT = 50
 
 
 class DatasetResponse(BaseModel):
     id: uuid.UUID
     original_filename: str
     size_bytes: int
+    created_at: datetime
+
+
+class QueryRunResponse(BaseModel):
+    id: uuid.UUID
+    question: str
+    status: str
+    plan_json: dict[str, Any] | None
+    row_count: int | None
+    latency_ms: int
+    message: str | None
     created_at: datetime
 
 
@@ -168,4 +181,40 @@ def ask_question(
 ) -> dict[str, Any]:
     dataset = _get_owned_dataset(db, dataset_id, current_user)
     df = _load_dataframe(dataset)
-    return answer_question(df, payload.question, provider)
+
+    started = time.perf_counter()
+    result = answer_question(df, payload.question, provider)
+    latency_ms = int((time.perf_counter() - started) * 1000)
+
+    # History keeps the question, plan and outcome, never the result rows.
+    message = result.get("message") or "; ".join(result.get("errors", []))
+    db.add(
+        QueryRun(
+            user_id=current_user.id,
+            dataset_id=dataset.id,
+            question=payload.question,
+            status=result["status"],
+            plan_json=result.get("plan"),
+            row_count=result.get("row_count"),
+            latency_ms=latency_ms,
+            message=message[:500] or None,
+        )
+    )
+    db.commit()
+    return result
+
+
+@router.get("/{dataset_id}/history", response_model=list[QueryRunResponse])
+def get_history(
+    dataset_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[QueryRun]:
+    dataset = _get_owned_dataset(db, dataset_id, current_user)
+    query = (
+        select(QueryRun)
+        .where(QueryRun.dataset_id == dataset.id, QueryRun.user_id == current_user.id)
+        .order_by(QueryRun.created_at.desc())
+        .limit(HISTORY_LIMIT)
+    )
+    return list(db.scalars(query))
