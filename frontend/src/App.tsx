@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import AskPanel from "./AskPanel";
 import AuthForm from "./AuthForm";
 import DatasetPanel from "./DatasetPanel";
-import { getHealth } from "./api";
+import { type Dataset, getHealth } from "./api";
 
 type HealthState =
   | { kind: "loading" }
@@ -11,6 +12,7 @@ type HealthState =
 export default function App() {
   const [health, setHealth] = useState<HealthState>({ kind: "loading" });
   const [token, setToken] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Dataset | null>(null);
 
   useEffect(() => {
     getHealth()
@@ -21,6 +23,11 @@ export default function App() {
         setHealth({ kind: "error", message: err.message });
       });
   }, []);
+
+  function logOut() {
+    setToken(null);
+    setSelected(null);
+  }
 
   return (
     <main>
@@ -34,10 +41,11 @@ export default function App() {
         <AuthForm onLoggedIn={setToken} />
       ) : (
         <>
-          <button type="button" onClick={() => setToken(null)}>
+          <button type="button" onClick={logOut}>
             Log out
           </button>
-          <DatasetPanel token={token} />
+          <DatasetPanel token={token} selectedId={selected?.id ?? null} onSelect={setSelected} />
+          <AskPanel token={token} dataset={selected} />
         </>
       )}
     </main>

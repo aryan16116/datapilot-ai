@@ -70,3 +70,28 @@ td {
   padding: 0.4rem 0.5rem;
   border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
+
+
+input[type="text"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  margin-top: 0.25rem;
+}
+
+tr.selected td {
+  font-weight: 600;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-size: 0.85rem;
+}
+
+details {
+  margin-top: 0.75rem;
+}

@@ -7,6 +7,13 @@ export type Dataset = {
   created_at: string;
 };
 
+export type Cell = string | number | boolean | null;
+
+export type AskResult =
+  | { status: "ok"; plan: unknown; columns: string[]; rows: Cell[][]; row_count: number }
+  | { status: "rejected"; errors: string[] }
+  | { status: "unsupported" | "needs_clarification" | "invalid_plan"; message: string };
+
 export function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : "Something went wrong";
 }
@@ -78,4 +85,8 @@ export function uploadDataset(token: string, file: File): Promise<Dataset> {
   const form = new FormData();
   form.append("file", file);
   return request("/api/v1/datasets", { method: "POST", body: form }, token);
+}
+
+export function askQuestion(token: string, datasetId: string, question: string): Promise<AskResult> {
+  return request(`/api/v1/datasets/${datasetId}/ask`, jsonPost({ question }), token);
 }

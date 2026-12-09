@@ -3,9 +3,11 @@ import { type Dataset, errorMessage, listDatasets, uploadDataset } from "./api";
 
 type Props = {
   token: string;
+  selectedId: string | null;
+  onSelect: (dataset: Dataset) => void;
 };
 
-export default function DatasetPanel({ token }: Props) {
+export default function DatasetPanel({ token, selectedId, onSelect }: Props) {
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -23,6 +25,13 @@ export default function DatasetPanel({ token }: Props) {
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    // Pick the newest dataset automatically so the ask box is ready to use.
+    if (selectedId === null && datasets.length > 0) {
+      onSelect(datasets[0]);
+    }
+  }, [datasets, selectedId, onSelect]);
+
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -31,8 +40,9 @@ export default function DatasetPanel({ token }: Props) {
     }
     setUploading(true);
     try {
-      await uploadDataset(token, file);
+      const created = await uploadDataset(token, file);
       await refresh();
+      onSelect(created);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -58,14 +68,24 @@ export default function DatasetPanel({ token }: Props) {
               <th>File</th>
               <th>Size</th>
               <th>Uploaded</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             {datasets.map((dataset) => (
-              <tr key={dataset.id}>
+              <tr key={dataset.id} className={dataset.id === selectedId ? "selected" : undefined}>
                 <td>{dataset.original_filename}</td>
                 <td>{Math.max(1, Math.round(dataset.size_bytes / 1024))} KB</td>
                 <td>{new Date(dataset.created_at).toLocaleString()}</td>
+                <td>
+                  {dataset.id === selectedId ? (
+                    "Selected"
+                  ) : (
+                    <button type="button" onClick={() => onSelect(dataset)}>
+                      Use
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
