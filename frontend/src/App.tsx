@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import AskPanel from "./AskPanel";
 import AuthForm from "./AuthForm";
 import DatasetPanel from "./DatasetPanel";
+import HistoryPanel from "./HistoryPanel";
 import { type Dataset, getHealth } from "./api";
 
 type HealthState =
@@ -46,6 +47,7 @@ export default function App() {
           </button>
           <DatasetPanel token={token} selectedId={selected?.id ?? null} onSelect={setSelected} />
           <AskPanel token={token} dataset={selected} />
+          <HistoryPanel token={token} dataset={selected} />
         </>
       )}
     </main>

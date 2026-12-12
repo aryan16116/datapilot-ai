@@ -90,3 +90,18 @@ export function uploadDataset(token: string, file: File): Promise<Dataset> {
 export function askQuestion(token: string, datasetId: string, question: string): Promise<AskResult> {
   return request(`/api/v1/datasets/${datasetId}/ask`, jsonPost({ question }), token);
 }
+
+export type HistoryRun = {
+  id: string;
+  question: string;
+  status: string;
+  plan_json: unknown;
+  row_count: number | null;
+  latency_ms: number;
+  message: string | null;
+  created_at: string;
+};
+
+export function getHistory(token: string, datasetId: string): Promise<HistoryRun[]> {
+  return request(`/api/v1/datasets/${datasetId}/history`, {}, token);
+}
