@@ -38,7 +38,8 @@ label {
 }
 
 input[type="email"],
-input[type="password"] {
+input[type="password"],
+input[type="text"] {
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -69,15 +70,6 @@ td {
   text-align: left;
   padding: 0.4rem 0.5rem;
   border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-}
-
-
-input[type="text"] {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.5rem 0.6rem;
-  margin-top: 0.25rem;
 }
 
 tr.selected td {
