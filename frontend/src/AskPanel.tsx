@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { type AskResult, type Dataset, askQuestion, errorMessage } from "./api";
+import { chartFromResult } from "./chart";
+import ResultChart from "./ResultChart";
 
 type Props = {
   token: string;
@@ -8,9 +10,11 @@ type Props = {
 
 function ResultView({ result }: { result: AskResult }) {
   if (result.status === "ok") {
+    const spec = chartFromResult(result.columns, result.rows);
     return (
       <>
         <p className="muted">{result.row_count} row(s)</p>
+        {spec !== null && <ResultChart spec={spec} />}
         <table>
           <thead>
             <tr>

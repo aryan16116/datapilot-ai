@@ -1,3 +1,9 @@
+
+.chart {
+  width: 100%;
+  min-height: 320px;
+  margin-top: 0.75rem;
+}
 :root {
   color-scheme: light dark;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
