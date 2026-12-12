@@ -4,9 +4,10 @@ import { type Dataset, type HistoryRun, errorMessage, getHistory } from "./api";
 type Props = {
   token: string;
   dataset: Dataset | null;
+  refreshKey?: number;
 };
 
-export default function HistoryPanel({ token, dataset }: Props) {
+export default function HistoryPanel({ token, dataset, refreshKey = 0 }: Props) {
   const [runs, setRuns] = useState<HistoryRun[]>([]);
   const [error, setError] = useState<string | null>(null);
   const datasetId = dataset?.id ?? null;
@@ -26,7 +27,7 @@ export default function HistoryPanel({ token, dataset }: Props) {
 
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, refreshKey]);
 
   if (dataset === null) {
     return null;

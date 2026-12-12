@@ -14,6 +14,7 @@ export default function App() {
   const [health, setHealth] = useState<HealthState>({ kind: "loading" });
   const [token, setToken] = useState<string | null>(null);
   const [selected, setSelected] = useState<Dataset | null>(null);
+  const [historyTick, setHistoryTick] = useState(0);
 
   useEffect(() => {
     getHealth()
@@ -46,8 +47,8 @@ export default function App() {
             Log out
           </button>
           <DatasetPanel token={token} selectedId={selected?.id ?? null} onSelect={setSelected} />
-          <AskPanel token={token} dataset={selected} />
-          <HistoryPanel token={token} dataset={selected} />
+          <AskPanel token={token} dataset={selected} onAsked={() => setHistoryTick((count) => count + 1)} />
+          <HistoryPanel token={token} dataset={selected} refreshKey={historyTick} />
         </>
       )}
     </main>

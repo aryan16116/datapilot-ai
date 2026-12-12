@@ -6,6 +6,7 @@ import ResultChart from "./ResultChart";
 type Props = {
   token: string;
   dataset: Dataset | null;
+  onAsked?: () => void;
 };
 
 function ResultView({ result }: { result: AskResult }) {
@@ -55,7 +56,7 @@ function ResultView({ result }: { result: AskResult }) {
   return <p>{result.message}</p>;
 }
 
-export default function AskPanel({ token, dataset }: Props) {
+export default function AskPanel({ token, dataset, onAsked }: Props) {
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<AskResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +71,7 @@ export default function AskPanel({ token, dataset }: Props) {
     setError(null);
     try {
       setResult(await askQuestion(token, dataset.id, question));
+      onAsked?.();
     } catch (err) {
       setResult(null);
       setError(errorMessage(err));
