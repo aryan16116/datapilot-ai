@@ -1,7 +1,10 @@
 import json
+import logging
 from typing import Any
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "gemini-3.1-flash-lite"
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -98,6 +101,14 @@ class GeminiProvider:
             parts = response.json()["candidates"][0]["content"]["parts"]
             text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
             parsed = json.loads(_strip_code_fence(text))
-        except (httpx.HTTPError, KeyError, IndexError, TypeError, AttributeError, ValueError):
+        except httpx.HTTPStatusError as exc:
+            # Log only the status code: never the key, the question or any data.
+            logger.warning("Gemini request failed with HTTP status %s", exc.response.status_code)
+            return dict(UNAVAILABLE)
+        except httpx.HTTPError as exc:
+            logger.warning("Gemini request failed: %s", type(exc).__name__)
+            return dict(UNAVAILABLE)
+        except (KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
+            logger.warning("Gemini reply could not be read: %s", type(exc).__name__)
             return dict(UNAVAILABLE)
         return parsed if isinstance(parsed, dict) else dict(UNAVAILABLE)

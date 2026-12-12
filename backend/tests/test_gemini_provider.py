@@ -103,3 +103,11 @@ def test_value_hints_are_included_in_the_prompt() -> None:
 
     prompt = json.loads(seen[0].content)["contents"][0]["parts"][0]["text"]
     assert '"product": ["Pen", "Book"]' in prompt
+    
+def test_failure_is_logged_without_leaking_the_key(caplog) -> None:
+    with caplog.at_level("WARNING"):
+        make_provider(lambda request: httpx.Response(429)).generate_plan("q", SCHEMA)
+
+    assert "429" in caplog.text
+    assert "test-key" not in caplog.text
+    
