@@ -53,3 +53,34 @@ def test_anomalies_requires_authentication() -> None:
     response = client.get(f"/api/v1/datasets/{uuid.uuid4()}/anomalies")
 
     assert response.status_code in (401, 403)
+    
+def upload_csv(headers: dict[str, str], content: bytes) -> str:
+    response = client.post(
+        "/api/v1/datasets",
+        files={"file": ("table.csv", content, "text/csv")},
+        headers=headers,
+    )
+    return response.json()["id"]
+
+
+def test_isolation_forest_method_flags_the_extreme_row() -> None:
+    values = [10 + (n % 5) for n in range(29)] + [900]
+    content = ("item,price\n" + "\n".join(f"i{n},{value}" for n, value in enumerate(values))).encode()
+    headers = auth_headers()
+    dataset_id = upload_csv(headers, content)
+
+    response = client.get(f"/api/v1/datasets/{dataset_id}/anomalies?method=isolation_forest", headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["method"] == "isolation_forest"
+    assert body["flags"][0]["row"] == 30
+
+
+def test_unknown_anomaly_method_is_rejected() -> None:
+    headers = auth_headers()
+    dataset_id = upload(headers)
+
+    response = client.get(f"/api/v1/datasets/{dataset_id}/anomalies?method=magic", headers=headers)
+
+    assert response.status_code == 422
