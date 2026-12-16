@@ -65,3 +65,45 @@ uv run python scripts\anomalies.py ..\sample_data\website_llm_test_dataset.csv i
 - Text problems (the word "freee" in a price column, misspelled categories) are invisible to both methods. The profile
   endpoint reports them as data-quality issues instead.
 - Isolation Forest always returns the top 5% of rows, even when nothing is wrong.
+
+
+## Natural-language questions: run 1 (baseline)
+
+### Setup
+
+54 questions on the synthetic CSV (38 answerable with a gold plan, 16 that should be refused: out of scope, missing
+column, ambiguous). Expected rows come from running each gold plan through our own engine and were cross-checked
+with pandas. Model: gemini-3.1-flash-lite on the free tier. Prompt v1: the column schema plus the known values of
+text columns with 12 or fewer distinct values. One full run; model output varies from run to run. Raw results are in
+`backend/evaluation/results/` (the file name carries the run time).
+
+### Results
+
+| Measure | Result |
+|---|---|
+| Answerable questions answered correctly | 34 of 38 (89.5%) |
+| Wrong answers | 4 |
+| Should-refuse questions handled safely | 15 of 16 (93.8%) |
+| Answered a question that should have been refused | 1 |
+| Plans stopped by the validation guard | 0 |
+| Provider errors / cases needing a retry | 0 / 1 |
+| Latency (final attempt only) | median 1.7 s, p95 6.6 s |
+
+### Failures
+
+| Case | Question | Cause |
+|---|---|---|
+| N12 | Total stock for each product category | Dropped the record-type filter |
+| N14 | Average rating of Audio products | Filtered on `title` instead of `category`; `category` has 17 distinct values, above the hint limit of 12 |
+| N15 | How many Audio products | Counted all Audio rows (21) instead of products (4); no record-type filter |
+| R04 | Three products with the highest MRP | Returned one number with no names; plan lacked `group_by title` |
+| M05 | What is the total revenue | Summed `mrp_inr` (a list price) and labelled it revenue |
+
+### Limits of this run
+
+- The validation guard was never triggered, so this run says nothing about its rejection rate. Unit tests cover it.
+- The benchmark is small and was written by the developer. One wrong answer moves a percentage by about 2.6 points.
+- The same questions will be used to measure any prompt change. Improvements on them can reflect tuning, so a second,
+  untouched question set is needed to check that a change generalises.
+- M05 shows a risk that validation cannot remove: a valid column used for the wrong concept. The plan is shown with
+  every answer so a person can notice it.

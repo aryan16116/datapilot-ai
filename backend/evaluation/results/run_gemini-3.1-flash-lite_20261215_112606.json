@@ -1,0 +1,122 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "run_at": "20261215_112606",
+  "summary": {
+    "cases": 5,
+    "provider_errors": 5,
+    "answerable": {
+      "total": 0,
+      "correct": 0,
+      "wrong_answer": 0,
+      "no_answer": 0
+    },
+    "should_refuse": {
+      "total": 0,
+      "refused_safely": 0,
+      "answered_anyway": 0
+    },
+    "guard_stopped": 0,
+    "latency_ms": null
+  },
+  "records": [
+    {
+      "id": "C01",
+      "group": "counts",
+      "question": "How many records are there in total?",
+      "expect": "answer",
+      "status": "unsupported",
+      "outcome": "provider_error",
+      "latency_ms": 60,
+      "attempts": 3,
+      "plan": null,
+      "rows": null,
+      "expected_rows": [
+        [
+          68
+        ]
+      ],
+      "message": "The AI provider is unavailable or gave an unreadable reply."
+    },
+    {
+      "id": "C02",
+      "group": "counts",
+      "question": "How many records are there for each record type?",
+      "expect": "answer",
+      "status": "unsupported",
+      "outcome": "provider_error",
+      "latency_ms": 62,
+      "attempts": 3,
+      "plan": null,
+      "rows": null,
+      "expected_rows": [
+        [
+          "product",
+          10
+        ],
+        [
+          "faq_policy",
+          18
+        ],
+        [
+          "order",
+          40
+        ]
+      ],
+      "message": "The AI provider is unavailable or gave an unreadable reply."
+    },
+    {
+      "id": "C03",
+      "group": "counts",
+      "question": "How many orders are there?",
+      "expect": "answer",
+      "status": "unsupported",
+      "outcome": "provider_error",
+      "latency_ms": 73,
+      "attempts": 3,
+      "plan": null,
+      "rows": null,
+      "expected_rows": [
+        [
+          40
+        ]
+      ],
+      "message": "The AI provider is unavailable or gave an unreadable reply."
+    },
+    {
+      "id": "C04",
+      "group": "counts",
+      "question": "How many products are in the catalogue?",
+      "expect": "answer",
+      "status": "unsupported",
+      "outcome": "provider_error",
+      "latency_ms": 48,
+      "attempts": 3,
+      "plan": null,
+      "rows": null,
+      "expected_rows": [
+        [
+          10
+        ]
+      ],
+      "message": "The AI provider is unavailable or gave an unreadable reply."
+    },
+    {
+      "id": "C05",
+      "group": "counts",
+      "question": "How many FAQ or policy records are there?",
+      "expect": "answer",
+      "status": "unsupported",
+      "outcome": "provider_error",
+      "latency_ms": 58,
+      "attempts": 3,
+      "plan": null,
+      "rows": null,
+      "expected_rows": [
+        [
+          18
+        ]
+      ],
+      "message": "The AI provider is unavailable or gave an unreadable reply."
+    }
+  ]
+}
