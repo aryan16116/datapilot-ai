@@ -27,6 +27,7 @@ from app.ai.provider import PlanProvider
 from app.analytics.executor import execute_plan
 from app.analytics.plan import QueryPlan
 from evaluation.cases import CASES
+from evaluation.heldout import HELDOUT_CASES
 
 DATASET = Path(__file__).resolve().parents[2] / "sample_data" / "website_llm_test_dataset.csv"
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
@@ -181,12 +182,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the DataPilot AI question benchmark.")
     parser.add_argument("--dry-run", action="store_true", help="use the gold plans instead of a real model")
     parser.add_argument("--limit", type=int, default=0, help="run only the first N cases")
+    parser.add_argument(
+        "--set",
+        choices=["original", "heldout", "all"],
+        default="original",
+        help="which questions to run (default: the original 54)",
+    )
     parser.add_argument("--delay", type=float, default=6.0, help="seconds to wait between real calls")
     parser.add_argument("--retries", type=int, default=2, help="retries when the provider is unavailable")
     parser.add_argument("--wait", type=float, default=20.0, help="seconds to wait before a retry")
     args = parser.parse_args()
 
-    cases = CASES[: args.limit] if args.limit else CASES
+    selected = {"original": CASES, "heldout": HELDOUT_CASES, "all": CASES + HELDOUT_CASES}[args.set]
+    cases = selected[: args.limit] if args.limit else selected
+    
     df = load_dataset()
     model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
 
@@ -214,8 +223,8 @@ def main() -> None:
         RESULTS_DIR.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         safe_model = re.sub(r"[^A-Za-z0-9_.-]", "_", model)
-        path = RESULTS_DIR / f"run_{safe_model}_{stamp}.json"
-        payload = {"model": model, "run_at": stamp, "summary": summary, "records": records}
+        path = RESULTS_DIR / f"run_{args.set}_{safe_model}_{stamp}.json"
+        payload = {"model": model, "set": args.set, "run_at": stamp, "summary": summary, "records": records}
         path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
         print(f"Saved: {path}")
 

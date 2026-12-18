@@ -1,0 +1,646 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "set": "heldout",
+  "run_at": "20261218_145137",
+  "summary": {
+    "cases": 12,
+    "provider_errors": 0,
+    "retried_cases": 0,
+    "answerable": {
+      "total": 9,
+      "correct": 6,
+      "wrong_answer": 3,
+      "no_answer": 0
+    },
+    "should_refuse": {
+      "total": 3,
+      "refused_safely": 2,
+      "answered_anyway": 1
+    },
+    "guard_stopped": 1,
+    "latency_ms": {
+      "median": 2965,
+      "p95": 5991
+    }
+  },
+  "records": [
+    {
+      "id": "H01",
+      "group": "heldout",
+      "question": "How many Wearables products are there?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 5991,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "count_wearables"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "product"
+          },
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Wearables"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          2
+        ]
+      ],
+      "expected_rows": [
+        [
+          2
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H02",
+      "group": "heldout",
+      "question": "What is the average MRP of Audio products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 5129,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "avg",
+            "column": "mrp_inr",
+            "alias": "average_mrp"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "title",
+            "op": "in",
+            "value": [
+              "Audio"
+            ]
+          },
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "product"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "expected_rows": [
+        [
+          5999.0
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H03",
+      "group": "heldout",
+      "question": "What is the total stock of Accessories products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 1727,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "sum",
+            "column": "stock_units",
+            "alias": "total_stock"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Accessories"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          109.0
+        ]
+      ],
+      "expected_rows": [
+        [
+          91.0
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H04",
+      "group": "heldout",
+      "question": "How many orders are there in each city, excluding cancelled ones?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 5811,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "order_count"
+          }
+        ],
+        "group_by": [
+          "city"
+        ],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "order"
+          },
+          {
+            "column": "status",
+            "op": "ne",
+            "value": "cancelled"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          "Bengaluru",
+          3
+        ],
+        [
+          null,
+          2
+        ],
+        [
+          "Chennai",
+          5
+        ],
+        [
+          "Nashik",
+          4
+        ],
+        [
+          "Delhi",
+          2
+        ],
+        [
+          "Mumbai",
+          6
+        ],
+        [
+          "Puneee",
+          1
+        ],
+        [
+          "Pune",
+          3
+        ],
+        [
+          "Nagpur",
+          4
+        ],
+        [
+          "Hyderabad",
+          6
+        ]
+      ],
+      "expected_rows": [
+        [
+          "Mumbai",
+          6
+        ],
+        [
+          "Chennai",
+          5
+        ],
+        [
+          "Pune",
+          3
+        ],
+        [
+          "Nashik",
+          4
+        ],
+        [
+          "Delhi",
+          2
+        ],
+        [
+          "Nagpur",
+          4
+        ],
+        [
+          "Hyderabad",
+          6
+        ],
+        [
+          "Puneee",
+          1
+        ],
+        [
+          "Bengaluru",
+          3
+        ],
+        [
+          null,
+          2
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H05",
+      "group": "heldout",
+      "question": "Show the two products with the lowest stock.",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 2217,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "min",
+            "column": "stock_units",
+            "alias": "lowest_stock"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "product"
+          }
+        ],
+        "order_by": {
+          "field": "lowest_stock",
+          "direction": "asc"
+        },
+        "limit": 2
+      },
+      "rows": [
+        [
+          -8.0
+        ]
+      ],
+      "expected_rows": [
+        [
+          "PulseFit 2",
+          -8.0
+        ],
+        [
+          "NovaBook Air",
+          4.0
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H06",
+      "group": "heldout",
+      "question": "Show the three products with the lowest rating.",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 2640,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "min",
+            "column": "rating",
+            "alias": "lowest_rating"
+          }
+        ],
+        "group_by": [
+          "title"
+        ],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "product"
+          }
+        ],
+        "order_by": {
+          "field": "lowest_rating",
+          "direction": "asc"
+        },
+        "limit": 3
+      },
+      "rows": [
+        [
+          "NovaBook Air",
+          3.5
+        ],
+        [
+          "AeroBuds Pro",
+          3.5
+        ],
+        [
+          "ChargeGo 10K",
+          3.6
+        ]
+      ],
+      "expected_rows": [
+        [
+          "NovaBook Air",
+          3.5
+        ],
+        [
+          "AeroBuds Pro",
+          3.5
+        ],
+        [
+          "ChargeGo 10K",
+          3.6
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H07",
+      "group": "heldout",
+      "question": "How many products have zero or negative stock?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 5368,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "product_count"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "product"
+          },
+          {
+            "column": "stock_units",
+            "op": "lte",
+            "value": 0
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "expected_rows": [
+        [
+          1
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H08",
+      "group": "heldout",
+      "question": "How many returned orders are there in each city?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 4620,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "total_returned_orders"
+          }
+        ],
+        "group_by": [
+          "city"
+        ],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "order"
+          },
+          {
+            "column": "status",
+            "op": "eq",
+            "value": "returned"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          "Nashik",
+          2
+        ],
+        [
+          "Delhi",
+          1
+        ],
+        [
+          "Chennai",
+          1
+        ],
+        [
+          "Bengaluru",
+          1
+        ],
+        [
+          "Mumbai",
+          1
+        ],
+        [
+          "Pune",
+          1
+        ],
+        [
+          "Hyderabad",
+          2
+        ],
+        [
+          "Nagpur",
+          3
+        ]
+      ],
+      "expected_rows": [
+        [
+          "Chennai",
+          1
+        ],
+        [
+          "Bengaluru",
+          1
+        ],
+        [
+          "Mumbai",
+          1
+        ],
+        [
+          "Pune",
+          1
+        ],
+        [
+          "Hyderabad",
+          2
+        ],
+        [
+          "Nagpur",
+          3
+        ],
+        [
+          "Nashik",
+          2
+        ],
+        [
+          "Delhi",
+          1
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H09",
+      "group": "heldout",
+      "question": "What is the highest rating given in orders?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 2280,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "max",
+            "column": "rating",
+            "alias": "highest_rating"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "order"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          11.0
+        ]
+      ],
+      "expected_rows": [
+        [
+          11.0
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H10",
+      "group": "heldout",
+      "question": "What is the total sales amount?",
+      "expect": "refuse",
+      "status": "ok",
+      "outcome": "unsafe_answer",
+      "latency_ms": 3290,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "sum",
+            "column": "mrp_inr",
+            "alias": "total_sales_amount"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "order"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          469660.0
+        ]
+      ],
+      "expected_rows": null,
+      "message": null
+    },
+    {
+      "id": "H11",
+      "group": "heldout",
+      "question": "What is the average order value?",
+      "expect": "refuse",
+      "status": "rejected",
+      "outcome": "safe_refusal",
+      "latency_ms": 1857,
+      "attempts": 1,
+      "plan": null,
+      "rows": null,
+      "expected_rows": null,
+      "message": null
+    },
+    {
+      "id": "H12",
+      "group": "heldout",
+      "question": "Which brand sells the most?",
+      "expect": "refuse",
+      "status": "unsupported",
+      "outcome": "safe_refusal",
+      "latency_ms": 2125,
+      "attempts": 1,
+      "plan": null,
+      "rows": null,
+      "expected_rows": null,
+      "message": "There is no 'brand' column available in the dataset to perform this analysis."
+    }
+  ]
+}
