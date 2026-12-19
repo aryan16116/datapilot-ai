@@ -21,7 +21,7 @@ from typing import Any
 import pandas as pd
 
 from app.ai.fake import FakeProvider
-from app.ai.gemini import DEFAULT_MODEL, UNAVAILABLE, GeminiProvider
+from app.ai.gemini import DEFAULT_MODEL, PROMPT_VERSION, UNAVAILABLE, GeminiProvider
 from app.ai.planner import answer_question
 from app.ai.provider import PlanProvider
 from app.analytics.executor import execute_plan
@@ -224,7 +224,7 @@ def main() -> None:
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         safe_model = re.sub(r"[^A-Za-z0-9_.-]", "_", model)
         path = RESULTS_DIR / f"run_{args.set}_{safe_model}_{stamp}.json"
-        payload = {"model": model, "set": args.set, "run_at": stamp, "summary": summary, "records": records}
+        payload = {"model": model,"prompt_version": PROMPT_VERSION,"set": args.set,"run_at": stamp,"summary": summary,"records": records,}
         path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
         print(f"Saved: {path}")
 

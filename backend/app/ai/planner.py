@@ -9,7 +9,7 @@ from app.analytics.executor import execute_plan
 from app.analytics.validator import PlanValidationError
 from app.profiling.profile import profile_dataframe
 
-MAX_HINT_VALUES = 12
+MAX_HINT_VALUES = 20
 MAX_HINT_LENGTH = 40
 
 
