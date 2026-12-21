@@ -182,6 +182,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the DataPilot AI question benchmark.")
     parser.add_argument("--dry-run", action="store_true", help="use the gold plans instead of a real model")
     parser.add_argument("--limit", type=int, default=0, help="run only the first N cases")
+    parser.add_argument("--ids", default="", help="comma-separated case ids to run, for example R03,N14")
+    parser.add_argument("--repeat", type=int, default=1, help="run each selected case this many times")
     parser.add_argument(
         "--set",
         choices=["original", "heldout", "all"],
@@ -194,7 +196,10 @@ def main() -> None:
     args = parser.parse_args()
 
     selected = {"original": CASES, "heldout": HELDOUT_CASES, "all": CASES + HELDOUT_CASES}[args.set]
-    cases = selected[: args.limit] if args.limit else selected
+    if args.ids:
+        wanted = set(args.ids.split(","))
+        selected = [case for case in selected if case["id"] in wanted]
+    cases = (selected[: args.limit] if args.limit else selected) * args.repeat
     
     df = load_dataset()
     model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)

@@ -1,0 +1,452 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "prompt_version": "v2",
+  "set": "original",
+  "run_at": "20261221_111921",
+  "summary": {
+    "cases": 10,
+    "provider_errors": 0,
+    "retried_cases": 1,
+    "answerable": {
+      "total": 10,
+      "correct": 3,
+      "wrong_answer": 7,
+      "no_answer": 0
+    },
+    "should_refuse": {
+      "total": 0,
+      "refused_safely": 0,
+      "answered_anyway": 0
+    },
+    "guard_stopped": 0,
+    "latency_ms": {
+      "median": 1402,
+      "p95": 17055
+    }
+  },
+  "records": [
+    {
+      "id": "N14",
+      "group": "numbers",
+      "question": "What is the average rating of Audio products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 2126,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "avg",
+            "column": "rating",
+            "alias": "average_rating"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Audio"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          4.0125
+        ]
+      ],
+      "expected_rows": [
+        [
+          3.925
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "R03",
+      "group": "ranking",
+      "question": "Which order status is the most common?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 1116,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "count"
+          }
+        ],
+        "group_by": [
+          "status"
+        ],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "order"
+          }
+        ],
+        "order_by": {
+          "field": "count",
+          "direction": "desc"
+        },
+        "limit": 1
+      },
+      "rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "expected_rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "N14",
+      "group": "numbers",
+      "question": "What is the average rating of Audio products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 1409,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "avg",
+            "column": "rating",
+            "alias": "average_rating"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Audio"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          4.0125
+        ]
+      ],
+      "expected_rows": [
+        [
+          3.925
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "R03",
+      "group": "ranking",
+      "question": "Which order status is the most common?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 1314,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "status_count"
+          }
+        ],
+        "group_by": [
+          "status"
+        ],
+        "filters": [],
+        "order_by": {
+          "field": "status_count",
+          "direction": "desc"
+        },
+        "limit": 1
+      },
+      "rows": [
+        [
+          "published",
+          18
+        ]
+      ],
+      "expected_rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "N14",
+      "group": "numbers",
+      "question": "What is the average rating of Audio products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 1425,
+      "attempts": 2,
+      "plan": {
+        "measures": [
+          {
+            "agg": "avg",
+            "column": "rating",
+            "alias": "average_rating"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Audio"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          4.0125
+        ]
+      ],
+      "expected_rows": [
+        [
+          3.925
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "R03",
+      "group": "ranking",
+      "question": "Which order status is the most common?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 1097,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "status_count"
+          }
+        ],
+        "group_by": [
+          "status"
+        ],
+        "filters": [],
+        "order_by": {
+          "field": "status_count",
+          "direction": "desc"
+        },
+        "limit": 1
+      },
+      "rows": [
+        [
+          "published",
+          18
+        ]
+      ],
+      "expected_rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "N14",
+      "group": "numbers",
+      "question": "What is the average rating of Audio products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 1396,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "avg",
+            "column": "rating",
+            "alias": "average_rating"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Audio"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          4.0125
+        ]
+      ],
+      "expected_rows": [
+        [
+          3.925
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "R03",
+      "group": "ranking",
+      "question": "Which order status is the most common?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 17055,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "status_count"
+          }
+        ],
+        "group_by": [
+          "status"
+        ],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "order"
+          }
+        ],
+        "order_by": {
+          "field": "status_count",
+          "direction": "desc"
+        },
+        "limit": 1
+      },
+      "rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "expected_rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "N14",
+      "group": "numbers",
+      "question": "What is the average rating of Audio products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 6309,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "avg",
+            "column": "rating",
+            "alias": "average_rating"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Audio"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          4.0125
+        ]
+      ],
+      "expected_rows": [
+        [
+          3.925
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "R03",
+      "group": "ranking",
+      "question": "Which order status is the most common?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 1189,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "status_count"
+          }
+        ],
+        "group_by": [
+          "status"
+        ],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "order"
+          }
+        ],
+        "order_by": {
+          "field": "status_count",
+          "direction": "desc"
+        },
+        "limit": 1
+      },
+      "rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "expected_rows": [
+        [
+          "returned",
+          12
+        ]
+      ],
+      "message": null
+    }
+  ]
+}
