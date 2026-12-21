@@ -107,3 +107,51 @@ text columns with 12 or fewer distinct values. One full run; model output varies
   untouched question set is needed to check that a change generalises.
 - M05 shows a risk that validation cannot remove: a valid column used for the wrong concept. The plan is shown with
   every answer so a person can notice it.
+
+  
+## Natural-language questions: prompt v2 and repeat runs
+
+### What changed in prompt v2
+
+Three changes, written from the main-set failures only: (1) known values are shown for text columns with up to 20
+distinct values instead of 12, (2) a rule to list items by grouping on the column that names them, and (3) a rule to
+answer "unsupported" instead of standing in a column for a business concept (such as revenue or profit) unless the
+column's name clearly means it. Raising the limit sends more cell values to the AI provider, which is a deliberate
+privacy trade-off. Same model (gemini-3.1-flash-lite, free tier). One run per set and prompt.
+
+### Results: prompt v1 vs v2
+
+| | Prompt v1 | Prompt v2 |
+|---|---|---|
+| Main set, answerable correct | 34 of 38 | 36 of 38 |
+| Main set, should-refuse handled safely | 15 of 16 | 16 of 16 |
+| Held-out set, answerable correct | 6 of 9 | 8 of 9 |
+| Held-out set, should-refuse handled safely | 2 of 3 | 2 of 3 |
+| Main set latency (final attempt) | median 1.7 s, p95 6.6 s | median 1.2 s, p95 6.0 s |
+| Held-out latency (final attempt) | median 3.0 s, p95 6.0 s | median 1.3 s, p95 2.1 s |
+| Cases needing a retry (main / held-out) | 1 / 0 | 4 / 0 |
+
+The latency difference reflects provider load on the day, not the prompt, and is not claimed as an improvement. The
+free tier produced timeouts and dropped connections that the runner retried; individual calls took up to 19 s.
+
+### Repeat runs (main set, prompt v2, five attempts each)
+
+| Case | Correct | Reading |
+|---|---|---|
+| N14 (average rating of Audio products) | 0 of 5 | stable failure |
+| R03 (most common order status) | 3 of 5 | unstable: same prompt, different plans |
+
+R03 passed on v1, failed on v2, and then passed 3 of 5 times on v2, so its change between versions is not evidence about
+the prompt.
+
+### What these numbers do and do not show
+
+- Both sets improved by two cases, in the right direction. With 38 and 9 answerable questions, and a model that is not
+  repeatable, one run per prompt cannot separate that from noise on cases like R03. The improvement is reported as
+  observed, not as established.
+- The "revenue" rule fixed M05 on the main set, but the held-out question "What is the total sales amount?" (H10) was
+  still answered. The rule did not generalise to a differently worded concept.
+- The held-out set has now been scored twice. Questions that fail there are described, not used to tune the prompt;
+  a further untouched set would be needed to test any later change.
+- The validation guard stopped one plan from the real model (held-out set). Everywhere else it was not triggered, so
+  this benchmark says little about its rejection rate; the unit tests cover that.
