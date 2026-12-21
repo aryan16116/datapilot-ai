@@ -46,3 +46,45 @@ Last updated: 2026-12-04
 - Styling: Tailwind CSS (planned)
 - Processing: synchronous for MVP
 - LLM provider: decided in Milestone 5 behind a provider interface
+
+# Project Status
+
+## Milestones
+
+| # | Milestone | Status |
+|---|-----------|--------|
+| 1 | Requirements, architecture, database design, repo setup | Complete |
+| 2 | FastAPI and React/TypeScript foundation | Complete |
+| 3 | PostgreSQL integration, auth, CSV upload | Complete |
+| 4 | Data profiling and deterministic analytics | Complete |
+| 5 | Natural-language query planning and guarded LLM | Complete |
+| 6 | Interactive charts and saved reports | Mostly complete (charts, history); saved queries and reports not started |
+| 7 | Anomaly detection and evaluation | Mostly complete (IQR, Isolation Forest, 54 + 12 question benchmark); failure analysis in progress |
+| 8 | Tests, security hardening, performance | Not started |
+| 9 | Docker, CI, deployment | Not started |
+| 10 | Documentation, demo, portfolio, interview prep | Not started |
+
+## Done so far
+
+- Auth (Argon2, JWT), CSV upload with validation, per-user isolation, all tested
+- Profiling, QueryPlan schema and validator, parameterized DuckDB executor, injection tests
+- AI planner behind a provider interface; Gemini provider; the model never writes SQL
+- Frontend: register/login, upload, ask box with table, chart and plan view, query history
+- Anomaly detection: IQR baseline and Isolation Forest, compared in docs/evaluation.md
+- Question benchmark with gold plans, held-out set, repeat runs, results in docs/evaluation.md
+
+## Known follow-ups
+
+- Move JWT secret, database password and API key into a git-ignored `.env`; JWT secret is shorter than recommended
+- Separate test database; tests currently use the dev database
+- Replace the deprecated `HTTP_422_UNPROCESSABLE_ENTITY` constant and the deprecated TestClient warning
+- Switch for sending cell values to the AI provider (hints), off for private data
+- Rate limiting on /ask; request timeouts and retries are free-tier driven
+- Remove unused Vite template files; fresh untouched question set before any further prompt tuning
+
+## Decisions log
+
+- Data stored as files on disk per user; analysed with pandas and DuckDB
+- The model fills a strict QueryPlan; our code validates it and compiles parameterized SQL
+- Anomaly methods report "unusual", never "error" or "fraud"
+- Evaluation figures are measured on this synthetic file, this model and these days, and are not general accuracy
