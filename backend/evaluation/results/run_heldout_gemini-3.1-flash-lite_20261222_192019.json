@@ -1,0 +1,114 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "prompt_version": "v2",
+  "set": "heldout",
+  "run_at": "20261222_192019",
+  "summary": {
+    "cases": 2,
+    "provider_errors": 0,
+    "retried_cases": 0,
+    "answerable": {
+      "total": 2,
+      "correct": 1,
+      "wrong_answer": 1,
+      "no_answer": 0
+    },
+    "should_refuse": {
+      "total": 0,
+      "refused_safely": 0,
+      "answered_anyway": 0
+    },
+    "guard_stopped": 0,
+    "latency_ms": {
+      "median": 2194,
+      "p95": 2505
+    }
+  },
+  "records": [
+    {
+      "id": "H01",
+      "group": "heldout",
+      "question": "How many Wearables products are there?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "correct",
+      "latency_ms": 1884,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "count",
+            "column": null,
+            "alias": "total_count"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "record_type",
+            "op": "eq",
+            "value": "product"
+          },
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Wearables"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          2
+        ]
+      ],
+      "expected_rows": [
+        [
+          2
+        ]
+      ],
+      "message": null
+    },
+    {
+      "id": "H02",
+      "group": "heldout",
+      "question": "What is the average MRP of Audio products?",
+      "expect": "answer",
+      "status": "ok",
+      "outcome": "wrong_answer",
+      "latency_ms": 2505,
+      "attempts": 1,
+      "plan": {
+        "measures": [
+          {
+            "agg": "avg",
+            "column": "mrp_inr",
+            "alias": "average_mrp"
+          }
+        ],
+        "group_by": [],
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "Audio"
+          }
+        ],
+        "order_by": null,
+        "limit": 100
+      },
+      "rows": [
+        [
+          6299.0
+        ]
+      ],
+      "expected_rows": [
+        [
+          5999.0
+        ]
+      ],
+      "message": null
+    }
+  ]
+}

@@ -9,7 +9,6 @@ Usage (from the backend folder):
 import argparse
 import json
 import math
-import os
 import re
 import statistics
 import time
@@ -21,11 +20,12 @@ from typing import Any
 import pandas as pd
 
 from app.ai.fake import FakeProvider
-from app.ai.gemini import DEFAULT_MODEL, PROMPT_VERSION, UNAVAILABLE, GeminiProvider
+from app.ai.gemini import PROMPT_VERSION, UNAVAILABLE, GeminiProvider
 from app.ai.planner import answer_question
 from app.ai.provider import PlanProvider
 from app.analytics.executor import execute_plan
 from app.analytics.plan import QueryPlan
+from app.config import get_settings
 from evaluation.cases import CASES
 from evaluation.heldout import HELDOUT_CASES
 
@@ -202,14 +202,14 @@ def main() -> None:
     cases = (selected[: args.limit] if args.limit else selected) * args.repeat
     
     df = load_dataset()
-    model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+    model = get_settings().gemini_model
 
     provider: PlanProvider
     if args.dry_run:
         provider = dry_run_provider(cases)
         delay, retries = 0.0, 0
     else:
-        api_key = os.getenv("GEMINI_API_KEY", "")
+        api_key = get_settings().gemini_api_key
         if not api_key:
             print("Set GEMINI_API_KEY in this window first, or use --dry-run.")
             return

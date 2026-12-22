@@ -1,8 +1,8 @@
-import os
 from typing import Any
 
-from app.ai.gemini import DEFAULT_MODEL, GeminiProvider
+from app.ai.gemini import GeminiProvider
 from app.ai.provider import PlanProvider
+from app.config import get_settings
 
 
 class UnavailableProvider:
@@ -18,7 +18,7 @@ class UnavailableProvider:
 
 
 def get_plan_provider() -> PlanProvider:
-    api_key = os.getenv("GEMINI_API_KEY", "")
-    if not api_key:
+    settings = get_settings()
+    if not settings.gemini_api_key:
         return UnavailableProvider()
-    return GeminiProvider(api_key=api_key, model=os.getenv("GEMINI_MODEL", DEFAULT_MODEL))
+    return GeminiProvider(api_key=settings.gemini_api_key, model=settings.gemini_model)
