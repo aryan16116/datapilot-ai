@@ -19,6 +19,7 @@ from app.analytics.executor import execute_plan
 from app.analytics.plan import QueryPlan
 from app.analytics.validator import PlanValidationError
 from app.api.deps import get_current_user
+from app.api.limits import limit_asks
 from app.db import get_db
 from app.models import Dataset, QueryRun, User
 from app.profiling.profile import profile_dataframe
@@ -171,7 +172,7 @@ def run_query(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=exc.errors) from None
 
 
-@router.post("/{dataset_id}/ask")
+@router.post("/{dataset_id}/ask", dependencies=[Depends(limit_asks)])
 def ask_question(
     dataset_id: uuid.UUID,
     payload: AskRequest,
