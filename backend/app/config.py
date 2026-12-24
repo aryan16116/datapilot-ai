@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
     gemini_api_key: str = ""
+    send_value_hints: bool = True
     gemini_model: str = "gemini-3.1-flash-lite"
 
 

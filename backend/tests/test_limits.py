@@ -1,6 +1,7 @@
 import uuid
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.ai.deps import get_plan_provider
@@ -42,7 +43,7 @@ def ask(dataset_id: str, headers: dict[str, str]) -> Any:
         app.dependency_overrides.clear()
 
 
-def test_questions_beyond_the_limit_get_429_with_retry_after(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_questions_beyond_the_limit_get_429_with_retry_after(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.api.limits.ask_limiter", RateLimiter(max_calls=2, window_seconds=60))
     headers = auth_headers()
     dataset_id = upload(headers)
@@ -54,7 +55,7 @@ def test_questions_beyond_the_limit_get_429_with_retry_after(monkeypatch) -> Non
     assert int(blocked.headers["retry-after"]) >= 1
 
 
-def test_the_limit_is_per_user(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_the_limit_is_per_user(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.api.limits.ask_limiter", RateLimiter(max_calls=1, window_seconds=60))
     first, second = auth_headers(), auth_headers()
     first_id, second_id = upload(first), upload(second)
@@ -62,3 +63,16 @@ def test_the_limit_is_per_user(monkeypatch) -> None:  # type: ignore[no-untyped-
     assert ask(first_id, first).status_code == 200
     assert ask(first_id, first).status_code == 429
     assert ask(second_id, second).status_code == 200
+
+
+def test_repeated_sign_in_attempts_get_429(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.api.limits.login_limiter", RateLimiter(max_calls=2, window_seconds=60))
+    email = f"{uuid.uuid4().hex}@example.com"
+    client.post("/api/v1/auth/register", json={"email": email, "password": "a-strong-password-123"})
+
+    attempts = [
+        client.post("/api/v1/auth/login", json={"email": email, "password": "wrong-password-123"}).status_code
+        for _ in range(3)
+    ]
+
+    assert attempts == [401, 401, 429]

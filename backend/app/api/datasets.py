@@ -20,6 +20,7 @@ from app.analytics.plan import QueryPlan
 from app.analytics.validator import PlanValidationError
 from app.api.deps import get_current_user
 from app.api.limits import limit_asks
+from app.config import get_settings
 from app.db import get_db
 from app.models import Dataset, QueryRun, User
 from app.profiling.profile import profile_dataframe
@@ -184,7 +185,9 @@ def ask_question(
     df = _load_dataframe(dataset)
 
     started = time.perf_counter()
-    result = answer_question(df, payload.question, provider)
+    result = answer_question(
+        df, payload.question, provider, include_value_hints=get_settings().send_value_hints
+    )
     latency_ms = int((time.perf_counter() - started) * 1000)
 
     # History keeps the question, plan and outcome, never the result rows.

@@ -5,6 +5,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.limits import check_login_attempts
 from app.db import get_db
 from app.models import User
 from app.security import create_access_token, hash_password, verify_password
@@ -47,6 +48,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> UserRes
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    check_login_attempts(payload.email)
     user = db.scalar(select(User).where(User.email == payload.email))
     # Same error for unknown email and wrong password, so attackers can't learn which emails exist.
     if user is None or not verify_password(payload.password, user.password_hash):
