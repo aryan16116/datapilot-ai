@@ -1,4 +1,5 @@
 # DataPilot AI
+[![CI status badge for DataPilot AI, linking to the GitHub Actions continuous integration workflow](https://github.com/aryan16116/datapilot-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/aryan16116/datapilot-ai/actions/workflows/ci.yml)
 
 An AI-powered data analytics web app. Upload a CSV, get a data-quality profile, ask questions in plain English, and receive **verified** results, charts and anomaly flags.
 
