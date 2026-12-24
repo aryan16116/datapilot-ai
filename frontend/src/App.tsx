@@ -46,7 +46,12 @@ export default function App() {
           <button type="button" onClick={logOut}>
             Log out
           </button>
-          <DatasetPanel token={token} selectedId={selected?.id ?? null} onSelect={setSelected} />
+            <DatasetPanel
+            token={token}
+            selectedId={selected?.id ?? null}
+            onSelect={setSelected}
+            onDeleted={(id) => setSelected((current) => (current?.id === id ? null : current))}
+          />
           <AskPanel token={token} dataset={selected} onAsked={() => setHistoryTick((count) => count + 1)} />
           <HistoryPanel token={token} dataset={selected} refreshKey={historyTick} />
         </>

@@ -14,6 +14,17 @@ export type AskResult =
   | { status: "rejected"; errors: string[] }
   | { status: "unsupported" | "needs_clarification" | "invalid_plan"; message: string };
 
+export type HistoryRun = {
+  id: string;
+  question: string;
+  status: string;
+  plan_json: unknown;
+  row_count: number | null;
+  latency_ms: number;
+  message: string | null;
+  created_at: string;
+};
+
 export function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : "Something went wrong";
 }
@@ -53,6 +64,10 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string):
   if (!response.ok) {
     throw new Error(await readError(response));
   }
+  if (response.status === 204) {
+    // "No Content": the server succeeded and sent no body, so there is nothing to parse.
+    return undefined as T;
+  }
   return (await response.json()) as T;
 }
 
@@ -91,17 +106,10 @@ export function askQuestion(token: string, datasetId: string, question: string):
   return request(`/api/v1/datasets/${datasetId}/ask`, jsonPost({ question }), token);
 }
 
-export type HistoryRun = {
-  id: string;
-  question: string;
-  status: string;
-  plan_json: unknown;
-  row_count: number | null;
-  latency_ms: number;
-  message: string | null;
-  created_at: string;
-};
-
 export function getHistory(token: string, datasetId: string): Promise<HistoryRun[]> {
   return request(`/api/v1/datasets/${datasetId}/history`, {}, token);
+}
+
+export async function deleteDataset(token: string, datasetId: string): Promise<void> {
+  await request<void>(`/api/v1/datasets/${datasetId}`, { method: "DELETE" }, token);
 }

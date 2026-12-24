@@ -1,13 +1,14 @@
 import { type ChangeEvent, useCallback, useEffect, useState } from "react";
-import { type Dataset, errorMessage, listDatasets, uploadDataset } from "./api";
+import { type Dataset, deleteDataset, errorMessage, listDatasets, uploadDataset } from "./api";
 
 type Props = {
   token: string;
   selectedId: string | null;
   onSelect: (dataset: Dataset) => void;
+  onDeleted?: (datasetId: string) => void;
 };
 
-export default function DatasetPanel({ token, selectedId, onSelect }: Props) {
+export default function DatasetPanel({ token, selectedId, onSelect, onDeleted }: Props) {
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -50,6 +51,22 @@ export default function DatasetPanel({ token, selectedId, onSelect }: Props) {
     }
   }
 
+  async function handleDelete(dataset: Dataset) {
+    const confirmed = window.confirm(
+      `Delete "${dataset.original_filename}" and its question history? This cannot be undone.`,
+    );
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await deleteDataset(token, dataset.id);
+      onDeleted?.(dataset.id);
+      await refresh();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
   return (
     <section className="card">
       <h2>Your datasets</h2>
@@ -69,6 +86,7 @@ export default function DatasetPanel({ token, selectedId, onSelect }: Props) {
               <th>Size</th>
               <th>Uploaded</th>
               <th></th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -85,6 +103,11 @@ export default function DatasetPanel({ token, selectedId, onSelect }: Props) {
                       Use
                     </button>
                   )}
+                </td>
+                <td>
+                  <button type="button" onClick={() => void handleDelete(dataset)}>
+                    Delete
+                  </button>
                 </td>
               </tr>
             ))}

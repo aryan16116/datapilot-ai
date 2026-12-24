@@ -222,3 +222,17 @@ def get_history(
         .limit(HISTORY_LIMIT)
     )
     return list(db.scalars(query))
+
+@router.delete("/{dataset_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_dataset(
+    dataset_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    dataset = _get_owned_dataset(db, dataset_id, current_user)
+    stored_path = Path(dataset.storage_path)
+    db.delete(dataset)  # the database removes this dataset's saved questions along with it
+    db.commit()
+    # Remove the file only after the record is gone, and only if it lies inside our storage folder.
+    if stored_path.resolve().is_relative_to(STORAGE_DIR.resolve()):
+        stored_path.unlink(missing_ok=True)
