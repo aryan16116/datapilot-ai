@@ -65,9 +65,9 @@ def test_unsupported_question_is_passed_through() -> None:
 def test_only_schema_is_sent_to_the_provider() -> None:
     provider = FakeProvider()
 
-    answer_question(DF, "anything", provider,include_value_hints=False)
+    answer_question(DF, "anything", provider, include_value_hints=False)
 
-    question, schema = provider.calls[0]
+    _question, schema = provider.calls[0]
     assert schema == {"product": "categorical", "price": "numeric", "quantity": "numeric"}
     assert "Pen" not in str(provider.calls)
     

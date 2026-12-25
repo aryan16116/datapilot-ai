@@ -165,12 +165,18 @@ def format_summary(summary: dict[str, Any]) -> str:
     answerable = summary["answerable"]
     refuse = summary["should_refuse"]
     lines = [
-        f"Cases run: {summary['cases']} (provider errors, not scored: {summary['provider_errors']}, "
-        f"needed a retry: {summary['retried_cases']})",
-        f"Answerable questions answered correctly: {answerable['correct']} of {answerable['total']} "
-        f"(wrong answers: {answerable['wrong_answer']}, no answer: {answerable['no_answer']})",
-        f"Questions that should be refused: {refuse['refused_safely']} of {refuse['total']} handled safely "
-        f"(answered anyway: {refuse['answered_anyway']})",
+        (
+            f"Cases run: {summary['cases']} (provider errors, not scored: {summary['provider_errors']}, "
+            f"needed a retry: {summary['retried_cases']})"
+        ),
+        (
+            f"Answerable questions answered correctly: {answerable['correct']} of {answerable['total']} "
+            f"(wrong answers: {answerable['wrong_answer']}, no answer: {answerable['no_answer']})"
+        ),
+        (
+            f"Questions that should be refused: {refuse['refused_safely']} of {refuse['total']} handled safely "
+            f"(answered anyway: {refuse['answered_anyway']})"
+        ),
         f"Plans stopped by the validation guard: {summary['guard_stopped']}",
     ]
     if summary["latency_ms"] is not None:
