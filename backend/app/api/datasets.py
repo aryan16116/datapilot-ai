@@ -85,10 +85,20 @@ def _get_owned_dataset(db: Session, dataset_id: uuid.UUID, user: User) -> Datase
     return dataset
 
 
+def _stored_file(dataset: Dataset) -> Path | None:
+    """Turn the stored relative path into a real path, or None if it would leave the storage folder."""
+    root = STORAGE_DIR.resolve()
+    path = (STORAGE_DIR / dataset.storage_path).resolve()
+    return path if path.is_relative_to(root) else None
+
+
 def _load_dataframe(dataset: Dataset) -> pd.DataFrame:
-    path = Path(dataset.storage_path)
-    if not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset file is missing")
+    path = _stored_file(dataset)
+    if path is None or not path.is_file():
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            "The stored file for this dataset is missing. Please upload it again.",
+        )
     try:
         return pd.read_csv(path, encoding="utf-8-sig")
     except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
@@ -120,7 +130,8 @@ def upload_dataset(
         id=dataset_id,
         owner_id=current_user.id,
         original_filename=original_name[:255],
-        storage_path=str(stored_file),
+        # Relative to the storage folder, so the same record works on any machine.
+        storage_path=stored_file.relative_to(STORAGE_DIR).as_posix(),
         size_bytes=len(content),
     )
     db.add(dataset)
@@ -223,6 +234,7 @@ def get_history(
     )
     return list(db.scalars(query))
 
+
 @router.delete("/{dataset_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_dataset(
     dataset_id: uuid.UUID,
@@ -230,9 +242,9 @@ def delete_dataset(
     current_user: User = Depends(get_current_user),
 ) -> None:
     dataset = _get_owned_dataset(db, dataset_id, current_user)
-    stored_path = Path(dataset.storage_path)
+    stored_path = _stored_file(dataset)
     db.delete(dataset)  # the database removes this dataset's saved questions along with it
     db.commit()
     # Remove the file only after the record is gone, and only if it lies inside our storage folder.
-    if stored_path.resolve().is_relative_to(STORAGE_DIR.resolve()):
+    if stored_path is not None:
         stored_path.unlink(missing_ok=True)
