@@ -1,3 +1,4 @@
+
 # Security review
 
 Status of the security checklist from the project plan. "Tested" means an automated test fails if the behaviour breaks.
@@ -43,3 +44,4 @@ This is a developer review of a portfolio project, not an independent audit or a
 | Dependencies are not scanned | Known-vulnerable packages could go unnoticed | `npm audit` and a Python audit in CI |
 | A valid plan can be misleading | The model once summed a list-price column and called it revenue; validation cannot detect a wrong concept | the plan is shown with every answer; prompt rule added (see evaluation.md) |
 | Free-tier AI usage terms | Google may use free-tier content to improve its products | switch off example values or use a paid tier for private data |
+| Stored file paths | Paths are stored relative to the storage folder, and any path that resolves outside it is treated as missing and never read or deleted | outside-path read and delete tests |
