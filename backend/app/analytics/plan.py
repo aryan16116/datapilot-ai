@@ -10,8 +10,10 @@ class Aggregation(StrEnum):
     AVG = "avg"
     MIN = "min"
     MAX = "max"
+    MEDIAN = "median"
     COUNT = "count"
     COUNT_DISTINCT = "count_distinct"
+    COUNT_MISSING = "count_missing"
 
 
 class FilterOp(StrEnum):
@@ -22,6 +24,14 @@ class FilterOp(StrEnum):
     LT = "lt"
     LTE = "lte"
     IN = "in"
+    CONTAINS = "contains"
+
+
+class Arithmetic(StrEnum):
+    ADD = "add"
+    SUBTRACT = "subtract"
+    MULTIPLY = "multiply"
+    DIVIDE = "divide"
 
 
 class Direction(StrEnum):
@@ -38,6 +48,9 @@ class _Strict(BaseModel):
 class Measure(_Strict):
     agg: Aggregation
     column: str | None = None  # None is only valid for a plain row count
+    arithmetic: Arithmetic | None = None  # combine `column` with `other_column` row by row, then aggregate
+    other_column: str | None = None
+    share: bool = False  # report each group's fraction of the total instead of the value
     alias: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")
 
 

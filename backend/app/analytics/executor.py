@@ -3,7 +3,7 @@ from typing import Any
 import duckdb
 import pandas as pd
 
-from app.analytics.plan import Aggregation, FilterOp, Measure, QueryPlan
+from app.analytics.plan import Aggregation, Arithmetic, FilterOp, Measure, QueryPlan
 from app.analytics.validator import validate_plan
 from app.profiling.profile import profile_dataframe
 
@@ -14,6 +14,7 @@ _AGG_SQL = {
     Aggregation.AVG: "AVG",
     Aggregation.MIN: "MIN",
     Aggregation.MAX: "MAX",
+    Aggregation.MEDIAN: "MEDIAN",
     Aggregation.COUNT: "COUNT",
 }
 
@@ -26,19 +27,43 @@ _OP_SQL = {
     FilterOp.LTE: "<=",
 }
 
+_ARITHMETIC_SQL = {
+    Arithmetic.ADD: "+",
+    Arithmetic.SUBTRACT: "-",
+    Arithmetic.MULTIPLY: "*",
+}
+
 
 def _quote(name: str) -> str:
     """Quote an identifier. Names are already validated against the real schema."""
     return '"' + name.replace('"', '""') + '"'
 
 
-def _measure_sql(measure: Measure) -> str:
+def _value_sql(measure: Measure) -> str:
+    column = _quote(str(measure.column))
+    if measure.arithmetic is None:
+        return column
+    other = _quote(str(measure.other_column))
+    if measure.arithmetic == Arithmetic.DIVIDE:
+        return f"({column} / NULLIF({other}, 0))"
+    return f"({column} {_ARITHMETIC_SQL[measure.arithmetic]} {other})"
+
+
+def _aggregate_sql(measure: Measure) -> str:
     if measure.agg == Aggregation.COUNT_DISTINCT:
-        expression = f"COUNT(DISTINCT {_quote(str(measure.column))})"
-    elif measure.column is None:
-        expression = "COUNT(*)"
-    else:
-        expression = f"{_AGG_SQL[measure.agg]}({_quote(measure.column)})"
+        return f"COUNT(DISTINCT {_quote(str(measure.column))})"
+    if measure.agg == Aggregation.COUNT_MISSING:
+        return f"(COUNT(*) - COUNT({_quote(str(measure.column))}))"
+    if measure.column is None:
+        return "COUNT(*)"
+    return f"{_AGG_SQL[measure.agg]}({_value_sql(measure)})"
+
+
+def _measure_sql(measure: Measure) -> str:
+    expression = _aggregate_sql(measure)
+    if measure.share:
+        # Each group's value divided by the total over all groups (computed before any LIMIT).
+        expression = f"({expression} * 1.0 / NULLIF(SUM({expression}) OVER (), 0))"
     return f"{expression} AS {_quote(measure.alias)}"
 
 
@@ -55,6 +80,9 @@ def compile_plan(plan: QueryPlan) -> tuple[str, list[Any]]:
             values = flt.value if isinstance(flt.value, list) else [flt.value]
             clauses.append(f"{column} IN ({', '.join('?' for _ in values)})")
             params.extend(values)
+        elif flt.op == FilterOp.CONTAINS:
+            clauses.append(f"contains(lower(CAST({column} AS VARCHAR)), lower(?))")
+            params.append(flt.value)
         else:
             clauses.append(f"{column} {_OP_SQL[flt.op]} ?")
             params.append(flt.value)

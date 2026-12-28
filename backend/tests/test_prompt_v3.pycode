@@ -1,0 +1,19 @@
+from app.ai.gemini import PROMPT_VERSION, build_prompt
+
+
+def test_prompt_describes_the_newer_plan_features() -> None:
+    prompt = build_prompt("q", {"a": "categorical"})
+
+    for feature in ("count_missing", "median", "contains", '"share": true', "arithmetic", "other_column"):
+        assert feature in prompt
+
+
+def test_prompt_still_carries_the_earlier_rules() -> None:
+    prompt = build_prompt("q", {"a": "categorical"})
+
+    assert "group by the column that names the items" in prompt
+    assert "clearly means that concept" in prompt
+
+
+def test_prompt_version_is_recorded() -> None:
+    assert PROMPT_VERSION == "v3"

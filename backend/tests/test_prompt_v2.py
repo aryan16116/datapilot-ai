@@ -32,4 +32,4 @@ def test_prompt_carries_the_listing_and_missing_concept_rules() -> None:
 
 
 def test_prompt_version_is_recorded() -> None:
-    assert PROMPT_VERSION == "v2"
+    assert PROMPT_VERSION == "v3"

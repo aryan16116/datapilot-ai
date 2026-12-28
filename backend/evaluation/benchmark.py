@@ -26,6 +26,7 @@ from app.ai.provider import PlanProvider
 from app.analytics.executor import execute_plan
 from app.analytics.plan import QueryPlan
 from app.config import get_settings
+from evaluation.capabilities import CAPABILITY_CASES
 from evaluation.cases import CASES
 from evaluation.heldout import HELDOUT_CASES
 
@@ -192,7 +193,7 @@ def main() -> None:
     parser.add_argument("--repeat", type=int, default=1, help="run each selected case this many times")
     parser.add_argument(
         "--set",
-        choices=["original", "heldout", "all"],
+        choices=["original", "heldout", "capabilities", "all"],
         default="original",
         help="which questions to run (default: the original 54)",
     )
@@ -201,7 +202,7 @@ def main() -> None:
     parser.add_argument("--wait", type=float, default=20.0, help="seconds to wait before a retry")
     args = parser.parse_args()
 
-    selected = {"original": CASES, "heldout": HELDOUT_CASES, "all": CASES + HELDOUT_CASES}[args.set]
+    selected = {"original": CASES,"heldout": HELDOUT_CASES,"capabilities": CAPABILITY_CASES,"all": CASES + HELDOUT_CASES + CAPABILITY_CASES,}[args.set]
     if args.ids:
         wanted = set(args.ids.split(","))
         selected = [case for case in selected if case["id"] in wanted]
